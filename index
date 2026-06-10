@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task Timer</title>
+
+<style>
+    body {
+        background: #050005;
+        color: #ff4df7;
+        font-family: monospace;
+        text-align: center;
+        padding: 0px;
+        overflow-x: hidden;
+    }
+
+    /* Header */
+    #branding {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: #f8ebff;
+        letter-spacing: 3px;
+        transform: skewX(-4deg) scaleY(1.25);
+        text-shadow:
+            0 0 6px #b300ff,
+            0 0 12px #ff00e6;
+    }
+
+    /* Add space below the header */
+    #headerSpacer {
+        height: 60px;
+    }
+
+    /* Title + BETA */
+    #titleBlock {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        color: #ff4df7;
+        text-shadow: 0 0 6px #ff4df7;
+        font-size: 2.6rem;
+        letter-spacing: 3px;
+        font-weight: bold;
+    }
+
+    #prototypeTag {
+        font-size: 1.1rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+        color: #b300ff;
+        text-shadow: 0 0 4px #b300ff;
+        margin-top: 6px;
+    }
+
+    /* 80s digital‑watch style digits (less glow) */
+    #display {
+        font-size: 4rem;
+        margin: 20px auto;
+        padding: 20px;
+        width: 60%;
+        border: 3px solid #750e6e;
+        border-radius: 12px;
+        background: rgba(117, 14, 110, 0.12);
+        box-shadow:
+            0 0 15px #750e6e55;
+        color: #ff4df7;
+        letter-spacing: 8px;
+        text-shadow:
+            0 0 4px #ff4df7,
+            0 0 8px #750e6e;
+    }
+
+    /* Neon buttons (slightly toned down glow) */
+    button {
+        font-size: 1.3rem;
+        padding: 14px 32px;
+        margin: 12px;
+        border: 2px solid #ff4df7;
+        border-radius: 10px;
+        cursor: pointer;
+        color: #ff4df7;
+        background: #050005;
+        font-weight: bold;
+        letter-spacing: 1px;
+
+        box-shadow:
+            0 0 8px #ff4df7,
+            inset 0 0 12px #750e6e;
+
+        transition: 0.2s ease-in-out;
+    }
+
+    button:hover {
+        color: #050005;
+        background: #ff4df7;
+
+        box-shadow:
+            0 0 12px #ff4df7,
+            inset 0 0 18px #050005;
+
+        transform: translateY(-3px);
+    }
+
+    button:active {
+        transform: translateY(1px);
+        box-shadow:
+            0 0 6px #ff4df7,
+            inset 0 0 14px #750e6e;
+    }
+
+    #laps {
+        margin-top: 30px;
+        font-size: 1.4rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: left;
+    }
+
+    .lap {
+        padding: 8px;
+        border-bottom: 1px solid #750e6e55;
+        color: #ff4df7;
+        text-shadow: 0 0 4px #ff4df7;
+    }
+</style>
+</head>
+<body>
+
+
+<div id="branding">BISCUITBOX SOFTWARE</div>
+
+<div id="headerSpacer"></div>
+
+<div id="titleBlock">
+    TASK TIMER
+    <div id="prototypeTag">BETA</div>
+</div>
+
+<div id="display">00:00.000</div>
+
+<button id="toggleBtn">START/STOP</button>
+<button id="lapBtn">LAP</button>
+<button id="resetBtn">RESET</button>
+
+<div id="laps"></div>
+
+<script>
+let startTime = 0;
+let elapsed = 0;
+let interval = null;
+let lapCount = 0;   // <-- added
+
+function formatTime(ms) {
+    let totalSeconds = ms / 1000;
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = Math.floor(totalSeconds % 60);
+    let millis = Math.floor(ms % 1000);
+
+    return (
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0") + "." +
+        String(millis).padStart(3, "0")
+    );
+}
+
+function updateDisplay() {
+    const now = Date.now();
+    elapsed = now - startTime;
+    document.getElementById("display").textContent = formatTime(elapsed);
+}
+
+document.getElementById("toggleBtn").onclick = () => {
+    if (!interval) {
+        startTime = Date.now() - elapsed;
+        interval = setInterval(updateDisplay, 10);
+    } else {
+        clearInterval(interval);
+        interval = null;
+    }
+};
+
+document.getElementById("lapBtn").onclick = () => {
+    lapCount++;   // <-- added
+
+    const lapTime = elapsed;
+
+    const lapDiv = document.createElement("div");
+    lapDiv.className = "lap";
+    lapDiv.textContent = "Lap " + lapCount + ": " + formatTime(lapTime);  // <-- updated
+    document.getElementById("laps").prepend(lapDiv);
+
+    elapsed = 0;
+    startTime = Date.now();
+    document.getElementById("display").textContent = "00:00.000";
+
+    if (!interval) {
+        startTime = 0;
+    }
+};
+
+document.getElementById("resetBtn").onclick = () => {
+    clearInterval(interval);
+    interval = null;
+    elapsed = 0;
+    startTime = 0;
+    lapCount = 0;   // <-- added
+    document.getElementById("display").textContent = "00:00.000";
+    document.getElementById("laps").innerHTML = "";
+};
+</script>
+
+</body>
+</html>
